@@ -13,7 +13,7 @@ class Multimeter:
         self.idn = "SIMULADOR,DMM1000,SN0002,1.0"
         self.mode = 'VOLT:DC'
         self.errors = []
-        self.state = {"n1": 0.0, "n2": 0.0, "current": 0.0, "led_estado": "bueno"}
+        self.state = {"n1": 0.0, "n2": 0.0, "current": 0.0, "led_estado": "bueno", "r_measured": 500.0}
 
     def push_error(self, code, msg):
         self.errors.append(f'{code},"{msg}"')
@@ -42,11 +42,8 @@ class Multimeter:
         elif self.mode == 'CURR:DC':
             return self.state.get("current", 0.0)
         elif self.mode == 'RES':
-            led_status = self.state.get("led_estado", "bueno")
-            if led_status == "quemado":
-                return float('inf')
-            else:
-                return 500.0
+            # Se lee el valor calculado por circuitsim.py (única fuente de verdad)
+            return self.state.get("r_measured", float('inf'))
         return 0.0
 
     def set_mode(self, mode):
@@ -98,7 +95,10 @@ class SCPIHandler(socketserver.StreamRequestHandler):
         if head in ('CONF', 'FUNC'): return self.dmm.mode
 
         if head == 'READ':
-            return f"{self.dmm.measure():.4f}"
+            val = self.dmm.measure()
+            if val == float('inf'):
+                return "inf"
+            return f"{val:.4f}"
 
         self.dmm.push_error(-113, f"Undefined header: {head}")
         return None
@@ -116,7 +116,7 @@ def start():
     os.makedirs(MEM_DIR, exist_ok=True)
     if not os.path.exists(STATE_FILE):
         with open(STATE_FILE, "w") as f:
-            json.dump({"n1": 0.0, "n2": 0.0, "n3": 0.0, "n4": 0.0, "v_res": 0.0, "v_led": 0.0, "current": 0.0, "resistencia": 0.0, "led_estado": "bueno"}, f)
+            json.dump({"n1": 0.0, "n2": 0.0, "n3": 0.0, "n4": 0.0, "v_res": 0.0, "v_led": 0.0, "current": 0.0, "resistencia": 0.0, "r_measured": 500.0, "led_estado": "bueno"}, f)
             
     dmm = Multimeter()
     dmm.reset()

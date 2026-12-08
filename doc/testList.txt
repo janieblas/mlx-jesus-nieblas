@@ -5,20 +5,11 @@
 - Configuración PS: Output OFF.
 - Procedimiento: Medir la resistencia del DUT.
 - Criterio de Aceptación: 
-  * La lectura debe ser un valor óhmico cercano al esperado (ej. 150Ω ± 5%).
+  * La lectura debe ser un valor óhmico cercano al esperado (ej. 500Ω ± 5%).
   * NO debe leer 0Ω (corto).
   * NO debe leer "Overload" / Infinito (abierto).
 
-[TC-02] Encendido Seguro y Límite de Corriente (OCP)
-- Objetivo: Validar que la fuente enciende correctamente y limita la corriente para proteger el LED.
-- Configuración PS: Voltaje = 5.0V, Corriente (Límite) = 0.020A (20mA), Output ON.
-- Configuración DMM: N/A para esta prueba.
-- Procedimiento: Encender la fuente y consultar la cola de errores del instrumento.
-- Criterio de Aceptación: 
-  * La salida debe estar activa (get_output() == True).
-  * El instrumento NO debe reportar errores (check_error() no lanza excepción).
-
-[TC-03] Medición de Corriente en Serie
+[TC-02] Medición de Corriente en Serie
 - Objetivo: Validar el consumo real del circuito DUT.
 - Configuración PS: Voltaje = 5.0V, Corriente = 0.020A, Output ON.
 - Configuración DMM: Modo CURR:DC (conectado en serie).
@@ -27,7 +18,7 @@
   * La lectura debe estar dentro de un rango esperado (ej. 15mA < I < 22mA).
   * La fuente no debe estar en modo de protección de cortocircuito.
 
-[TC-04] Medición de Voltaje del LED (Forward Voltage)
+[TC-03] Medición de Voltaje del LED (Forward Voltage)
 - Objetivo: Validar la caída de tensión en los terminales del LED (en paralelo).
 - Configuración PS: Voltaje = 5.0V, Corriente = 0.020A, Output ON.
 - Configuración DMM: Modo VOLT:DC (conectado en paralelo al LED).

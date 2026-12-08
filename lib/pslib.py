@@ -41,7 +41,7 @@ class PowerSupply:
         self._write(cmd)
         return self._readline()
 
-    # ================= SISTEMA =================
+    # SISTEMA 
     def idn(self) -> str:
         return self._query("*IDN?")
 
@@ -59,7 +59,7 @@ class PowerSupply:
         if not err.startswith("0,"):
             raise RuntimeError(f"Error SCPI en PowerSupply: {err}")
 
-    # ================= VOLTAJE =================
+    # VOLTAJE 
     def set_voltage(self, voltage: float):
         self._write(f"VOLT {voltage}")
         self.check_error()
@@ -67,7 +67,7 @@ class PowerSupply:
     def get_voltage(self) -> float:
         return float(self._query("VOLT?"))
 
-    # ================= CORRIENTE =================
+    #  CORRIENTE 
     def set_current(self, current: float):
         self._write(f"CURR {current}")
         self.check_error()
@@ -75,25 +75,10 @@ class PowerSupply:
     def get_current(self) -> float:
         return float(self._query("CURR?"))
 
-    # ================= SALIDA =================
+    #  SALIDA 
     def set_output(self, state: bool):
         self._write(f"OUTP {'ON' if state else 'OFF'}")
         self.check_error()
 
     def get_output(self) -> bool:
         return self._query("OUTP?") == "1"
-
-    # ================= PROTECCIONES =================
-    def set_ovp(self, voltage: float):
-        self._write(f"OVP {voltage}")
-        self.check_error()
-
-    def get_ovp(self) -> float:
-        return float(self._query("OVP?"))
-
-    def set_ocp(self, current: float):
-        self._write(f"OCP {current}")
-        self.check_error()
-
-    def get_ocp(self) -> float:
-        return float(self._query("OCP?"))

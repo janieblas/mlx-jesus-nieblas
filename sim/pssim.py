@@ -6,7 +6,6 @@ INSTRUMENT_IP = '127.0.0.1'
 INSTRUMENT_PORT = 5010
 MEM_DIR = "sim/mem"
 STATE_FILE = os.path.join(MEM_DIR, "ps_state.json")
-DMM_STATE_FILE = os.path.join(MEM_DIR, "dmm_state.json")
 
 class PowerSupply:
     def __init__(self):
@@ -14,8 +13,6 @@ class PowerSupply:
         self.voltage = 0.0
         self.current = 1.0
         self.output = False
-        self.ovp = 33.0
-        self.ocp = 5.5
         self.errors = []
 
     def push_error(self, code, msg):
@@ -46,29 +43,10 @@ class PowerSupply:
         except Exception:
             pass
 
-    def check_ocp(self):
-        if not self.output:
-            return False
-        
-        if os.path.exists(DMM_STATE_FILE):
-            try:
-                with open(DMM_STATE_FILE, "r") as f:
-                    corriente_dut = json.load(f).get("current", 0.0)
-                    if corriente_dut > self.current:
-                        self.output = False
-                        self.push_error(-221, "OCP: Overcurrent Protection Tripped")
-                        self.save_state()
-                        return True
-            except Exception:
-                pass
-        return False
-
     def reset(self):
         self.voltage = 0.0
         self.current = 1.0
         self.output = False
-        self.ovp = 33.0
-        self.ocp = 5.5
         self.errors.clear()
         self.save_state()
 
@@ -99,8 +77,6 @@ class SCPIHandler(socketserver.StreamRequestHandler):
 
         try:
             while True:
-                self.ps.check_ocp()
-                
                 line = self.rfile.readline()
                 if not line: break
                 cmd = line.strip()
@@ -145,18 +121,6 @@ class SCPIHandler(socketserver.StreamRequestHandler):
             if a in ('ON', '1'): self.ps.set_output(True)
             elif a in ('OFF', '0'): self.ps.set_output(False)
             else: self.ps.push_error(-224, "Illegal parameter value")
-            return None
-
-        if head in ('OVP', 'VOLTPROT'):
-            if is_query: return f"{self.ps.ovp:.2f}"
-            try: self.ps.ovp = round(float(arg), 2); self.ps.save_state()
-            except ValueError: self.ps.push_error(-104, "Data type error")
-            return None
-
-        if head in ('OCP', 'CURRPORT'):
-            if is_query: return f"{self.ps.ocp:.3f}"
-            try: self.ps.ocp = round(float(arg), 3); self.ps.save_state()
-            except ValueError: self.ps.push_error(-104, "Data type error")
             return None
 
         if head in ('SYSTERR', 'SYSTEMERROR'):

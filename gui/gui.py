@@ -83,37 +83,28 @@ class TestStationGUI:
                 pass
 
     def _auto_refresh(self):
+        # --- LECTURA DEL ESTADO DEL PS ---
         ps_state = self._read_json("sim/mem/ps_state.json", {"voltage": 0.0, "output": False})
         self.ps_panel.update_from_dict(ps_state)
 
-        os.makedirs("sim/mem", exist_ok=True)
-        dut_input = {
-            "voltage": ps_state.get("voltage", 0.0),
-            "output": ps_state.get("output", False)
-        }
-        try:
-            with open("sim/mem/dut_input.json", "w") as f:
-                json.dump(dut_input, f)
-        except Exception:
-            pass
-
+        # --- LECTURA DE LA FÍSICA CALCULADA POR CIRCUITSIM ---
         physics = self._read_json("sim/mem/dmm_state.json", {
-            "n1": 0.0, "n2": 0.0, "v_res": 0.0, "v_led": 0.0, "current": 0.0, "led_estado": "bueno"
+            "n1": 0.0, "n2": 0.0, "v_res": 0.0, "v_led": 0.0,
+            "current": 0.0, "r_measured": 500.0, "led_estado": "bueno"
         })
         mode_state = self._read_json("sim/mem/dmm_mode.json", {"mode": "VOLT:DC"})
         
         modo_actual = mode_state.get("mode", "VOLT:DC")
         v_measured = physics.get("n1", 0.0) - physics.get("n2", 0.0)
         
+        # --- SELECCIÓN DEL VALOR MOSTRADO EN EL DMM (solo lectura) ---
         if modo_actual == "VOLT:DC":
             valor_dmm = v_measured
         elif modo_actual == "CURR:DC":
             valor_dmm = physics.get("current", 0.0)
         elif modo_actual == "RES":
-            if physics.get("led_estado", "bueno") == "quemado":
-                valor_dmm = float('inf')
-            else:
-                valor_dmm = 500.0
+            # El valor ya viene calculado por circuitsim.py
+            valor_dmm = physics.get("r_measured", float('inf'))
         else:
             valor_dmm = 0.0
             

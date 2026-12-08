@@ -5,8 +5,9 @@ import os
 MEM_DIR = "sim/mem"
 DMM_STATE_FILE = os.path.join(MEM_DIR, "dmm_state.json")
 CONFIG_FILE = os.path.join(MEM_DIR, "dut_config.json")
-INPUT_FILE = os.path.join(MEM_DIR, "dut_input.json")
 PS_STATE_FILE = os.path.join(MEM_DIR, "ps_state.json")
+
+R_LED_EQUIVALENTE = 350.0
 
 class Circuito:
     def __init__(self):
@@ -47,6 +48,11 @@ class Circuito:
                     v_res = v_source - self.v_led_fwd
                     current = v_res / self.r_val if self.r_val > 0 else 0.0
 
+        if self.led_status == "quemado":
+            r_measured = float('inf')
+        else:
+            r_measured = self.r_val + R_LED_EQUIVALENTE
+
         return {
             "n1": v_led, 
             "n2": 0.0, 
@@ -56,6 +62,7 @@ class Circuito:
             "current": current, 
             "v_led": v_led,
             "resistencia": self.r_val, 
+            "r_measured": r_measured,      
             "led_estado": self.led_status
         }
 
@@ -75,15 +82,6 @@ def run_simulation():
                     ps = json.load(f)
                     v_source = ps.get("voltage", 0.0)
                     is_on = ps.get("output", False)
-            except Exception:
-                pass
-        
-        if os.path.exists(INPUT_FILE):
-            try:
-                with open(INPUT_FILE, "r") as f:
-                    inp = json.load(f)
-                    v_source = inp.get("voltage", v_source)
-                    is_on = inp.get("output", is_on)
             except Exception:
                 pass
 
