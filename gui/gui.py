@@ -97,13 +97,14 @@ class TestStationGUI:
         modo_actual = mode_state.get("mode", "VOLT:DC")
         v_measured = physics.get("n1", 0.0) - physics.get("n2", 0.0)
         
-        # --- SELECCIÓN DEL VALOR MOSTRADO EN EL DMM (solo lectura) ---
+        # --- SELECCIÓN DEL VALOR MOSTRADO EN EL DMM ---
         if modo_actual == "VOLT:DC":
             valor_dmm = v_measured
+            
         elif modo_actual == "CURR:DC":
             valor_dmm = physics.get("current", 0.0)
+
         elif modo_actual == "RES":
-            # El valor ya viene calculado por circuitsim.py
             valor_dmm = physics.get("r_measured", float('inf'))
         else:
             valor_dmm = 0.0

@@ -42,7 +42,7 @@ class Multimeter:
         elif self.mode == 'CURR:DC':
             return self.state.get("current", 0.0)
         elif self.mode == 'RES':
-            # Se lee el valor calculado por circuitsim.py (única fuente de verdad)
+            
             return self.state.get("r_measured", float('inf'))
         return 0.0
 
