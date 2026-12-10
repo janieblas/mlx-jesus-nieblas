@@ -7,4 +7,4 @@ This project is a Python application designed to simulate an automated manufactu
 
 ## 2. Software Architecture
 
-![Architecture Diagram](doc/img/diagram%20files.png)
+![Architecture Diagram](doc/img/diagram.png)
